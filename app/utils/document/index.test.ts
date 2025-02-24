@@ -3,7 +3,7 @@
 
 import {Alert} from 'react-native';
 
-import {alertFailedToOpenDocument, alertDownloadDocumentDisabled, alertDownloadFailed} from './';
+import {alertFailedToOpenDocument, alertDownloadDocumentDisabled, alertDownloadFailed} from '.';
 
 import type {IntlShape} from 'react-intl';
 

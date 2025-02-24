@@ -10,11 +10,11 @@ import {useTheme} from '@context/theme';
 import {useIsTablet} from '@hooks/device';
 import {changeOpacity, makeStyleSheetFromTheme} from '@utils/theme';
 
-import AtMention from './at_mention/';
-import ChannelMention from './channel_mention/';
-import EmojiSuggestion from './emoji_suggestion/';
-import SlashSuggestion from './slash_suggestion/';
-import AppSlashSuggestion from './slash_suggestion/app_slash_suggestion/';
+import AtMention from './at_mention';
+import ChannelMention from './channel_mention';
+import EmojiSuggestion from './emoji_suggestion';
+import SlashSuggestion from './slash_suggestion';
+import AppSlashSuggestion from './slash_suggestion/app_slash_suggestion';
 
 const getStyleFromTheme = makeStyleSheetFromTheme((theme) => {
     return {

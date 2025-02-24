@@ -6,7 +6,7 @@ import React from 'react';
 import {General} from '@constants';
 import {renderWithIntlAndTheme} from '@test/intl-test-helper';
 
-import UserStatus from './';
+import UserStatus from '.';
 
 describe('UserStatus', () => {
     const baseProps = {

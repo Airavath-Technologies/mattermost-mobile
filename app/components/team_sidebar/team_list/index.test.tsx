@@ -7,7 +7,7 @@ import {of as of$} from 'rxjs';
 
 import TeamList from './team_list';
 
-import TeamListWrapper from './';
+import TeamListWrapper from '.';
 
 // Mock database queries
 jest.mock('@queries/servers/team', () => {

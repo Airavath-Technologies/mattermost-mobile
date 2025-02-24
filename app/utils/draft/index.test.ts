@@ -19,7 +19,7 @@ import {
     alertSendToGroups,
     getStatusFromSlashCommand,
     alertSlashCommandFailed,
-} from './';
+} from '.';
 
 jest.mock('react-native', () => {
     const RN = jest.requireActual('react-native');

@@ -19,7 +19,7 @@ import {
     setNavigatorStyles,
     setThemeDefaults,
     updateThemeIfNeeded,
-} from './';
+} from '.';
 
 const themes = Preferences.THEMES;
 
