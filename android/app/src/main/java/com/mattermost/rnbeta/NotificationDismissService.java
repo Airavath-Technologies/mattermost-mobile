@@ -1,4 +1,4 @@
-package com.mattermost.rnbeta;
+package com.airone;
 
 import android.content.Context;
 import android.content.Intent;

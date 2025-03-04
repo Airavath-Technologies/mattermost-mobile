@@ -27,7 +27,7 @@ jest.mock('expo-application', () => {
         nativeApplicationVersion: '0.0.0',
         nativeBuildVersion: '0',
         applicationName: 'Mattermost',
-        applicationId: 'com.mattermost.rnbeta',
+        applicationId: 'com.airone',
     };
 });
 
@@ -40,7 +40,7 @@ jest.mock('expo-device', () => {
         deviceName: 'Device',
         osName: 'Test',
         osVersion: '0.0.0',
-        applicationId: 'com.mattermost.rnbeta',
+        applicationId: 'com.airone',
         isRootedExperimentalAsync: jest.fn().mockResolvedValue(false),
     };
 });

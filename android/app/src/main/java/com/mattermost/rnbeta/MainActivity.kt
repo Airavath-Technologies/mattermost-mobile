@@ -1,4 +1,4 @@
-package com.mattermost.rnbeta
+package com.airone
 
 import android.content.res.Configuration
 import android.os.Bundle
