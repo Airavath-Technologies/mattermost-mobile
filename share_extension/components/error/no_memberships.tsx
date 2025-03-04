@@ -20,12 +20,12 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         marginHorizontal: 32,
     },
     title: {
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
         marginBottom: 8,
         ...typography('Heading', 400),
     },
     description: {
-        color: changeOpacity(theme.centerChannelColor, 0.72),
+        color: changeOpacity(theme?.centerChannelColor, 0.72),
         textAlign: 'center',
         ...typography('Body', 200),
     },

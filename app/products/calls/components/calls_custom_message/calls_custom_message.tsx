@@ -41,20 +41,20 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
     return {
         title: {
             ...typography('Heading', 500),
-            color: theme.centerChannelColor,
+            color: theme?.centerChannelColor,
         },
         messageStyle: {
             flexDirection: 'row',
             alignItems: 'center',
-            color: changeOpacity(theme.centerChannelColor, 0.6),
+            color: changeOpacity(theme?.centerChannelColor, 0.6),
             padding: 12,
             marginBottom: 2,
             gap: 8,
             backgroundColor: theme.centerChannelBg,
             borderWidth: 1,
-            borderColor: changeOpacity(theme.centerChannelColor, 0.12),
+            borderColor: changeOpacity(theme?.centerChannelColor, 0.12),
             borderRadius: 4,
-            shadowColor: theme.centerChannelColor,
+            shadowColor: theme?.centerChannelColor,
             shadowOffset: {
                 width: 0,
                 height: 2,
@@ -67,11 +67,11 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             flex: 1,
         },
         text: {
-            color: theme.centerChannelColor,
+            color: theme?.centerChannelColor,
             ...typography('Heading', 200),
         },
         timeText: {
-            color: changeOpacity(theme.centerChannelColor, 0.72),
+            color: changeOpacity(theme?.centerChannelColor, 0.72),
             ...typography('Body', 75),
         },
         callIcon: {
@@ -84,8 +84,8 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             backgroundColor: theme.onlineIndicator,
         },
         phoneHangupIcon: {
-            color: changeOpacity(theme.centerChannelColor, 0.72),
-            backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+            color: changeOpacity(theme?.centerChannelColor, 0.72),
+            backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
         },
         callButton: {
             flexDirection: 'row',
@@ -107,13 +107,13 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             ...typography('Body', 100, 'SemiBold'),
         },
         buttonRestricted: {
-            color: changeOpacity(theme.centerChannelColor, 0.32),
+            color: changeOpacity(theme?.centerChannelColor, 0.32),
         },
         buttonIcon: {
             color: theme.buttonColor,
         },
         joinCallButtonRestricted: {
-            backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+            backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
         },
         endCallInfo: {
             flexDirection: 'row',
@@ -121,7 +121,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             alignContent: 'center',
         },
         separator: {
-            color: theme.centerChannelColor,
+            color: theme?.centerChannelColor,
             marginLeft: 5,
             marginRight: 5,
         },

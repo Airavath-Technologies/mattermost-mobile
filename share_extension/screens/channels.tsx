@@ -25,10 +25,10 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         marginTop: 20,
     },
     inputContainerStyle: {
-        backgroundColor: changeOpacity(theme.centerChannelColor, 0.12),
+        backgroundColor: changeOpacity(theme?.centerChannelColor, 0.12),
     },
     inputStyle: {
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
     },
     listContainer: {
         flex: 1,
@@ -40,7 +40,7 @@ const Channels = ({theme}: Props) => {
     const serverUrl = useShareExtensionServerUrl();
     const styles = getStyles(theme);
     const [term, setTerm] = useState('');
-    const color = useMemo(() => changeOpacity(theme.centerChannelColor, 0.72), [theme]);
+    const color = useMemo(() => changeOpacity(theme?.centerChannelColor, 0.72), [theme]);
     const navigator = useNavigation();
     const intl = useIntl();
 

@@ -22,7 +22,7 @@ type Props = {
 const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
         alignItems: 'center',
-        borderColor: changeOpacity(theme.centerChannelColor, 0.16),
+        borderColor: changeOpacity(theme?.centerChannelColor, 0.16),
         borderWidth: 1,
         flexDirection: 'row',
         height: 64,
@@ -39,11 +39,11 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     info: {
         textTransform: 'uppercase',
-        color: changeOpacity(theme.centerChannelColor, 0.64),
+        color: changeOpacity(theme?.centerChannelColor, 0.64),
         ...typography('Body', 75),
     },
     name: {
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
         ...typography('Body', 200, 'SemiBold'),
     },
     small: {

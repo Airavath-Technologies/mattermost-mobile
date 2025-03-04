@@ -61,7 +61,7 @@ export default function MessageAttachment({attachment, channelId, layoutWidth, l
     const STATUS_COLORS = getStatusColors(theme);
     let borderStyle;
     if (attachment.color) {
-        if (attachment.color[0] === '#') {
+        if (attachment?.color?.[0] === '#') {
             borderStyle = {borderLeftColor: attachment.color};
         } else if (secureGetFromRecord(STATUS_COLORS, attachment.color)) {
             borderStyle = {borderLeftColor: STATUS_COLORS[attachment.color]};

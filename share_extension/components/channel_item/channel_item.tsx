@@ -45,11 +45,11 @@ export const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         paddingRight: 20,
     },
     textInfo: {
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
         paddingRight: 20,
     },
     teamName: {
-        color: changeOpacity(theme.centerChannelColor, 0.64),
+        color: changeOpacity(theme?.centerChannelColor, 0.64),
         paddingLeft: 12,
         marginTop: 4,
         ...typography('Body', 75),

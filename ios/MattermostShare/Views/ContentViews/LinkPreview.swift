@@ -25,7 +25,7 @@ struct LinkPreview: View {
   @State private var data: OpenGraphData = OpenGraphData(link: "")
   
   var body: some View {
-    let borderColor = Color.theme.centerChannelColor.opacity(0.16)
+    let borderColor = Color.theme?.centerChannelColor.opacity(0.16)
     VStack {
       if (data.error == nil) {
         ZStack {
@@ -38,7 +38,7 @@ struct LinkPreview: View {
                 .font(Font.custom("OpenSans-SemiBold", size: 16))
               
               Text(verbatim: data.link)
-                .foregroundColor(Color.theme.centerChannelColor.opacity(0.64))
+                .foregroundColor(Color.theme?.centerChannelColor.opacity(0.64))
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
                 .font(Font.custom("OpenSans", size: 12))

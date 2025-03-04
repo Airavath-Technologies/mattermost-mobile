@@ -45,12 +45,12 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     name: {
         ...typography('Body', 200),
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
         flex: 1,
     },
     you: {
         ...typography('Body', 200),
-        color: changeOpacity(theme.centerChannelColor, 0.56),
+        color: changeOpacity(theme?.centerChannelColor, 0.56),
     },
     profileIcon: {
         color: changeOpacity(theme.buttonColor, 0.56),
@@ -60,10 +60,10 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         gap: 16,
     },
     muteIcon: {
-        color: changeOpacity(theme.centerChannelColor, 0.40),
+        color: changeOpacity(theme?.centerChannelColor, 0.40),
     },
     unmutedIcon: {
-        color: changeOpacity(theme.centerChannelColor, 0.56),
+        color: changeOpacity(theme?.centerChannelColor, 0.56),
     },
     hostTag: {
         paddingVertical: 4,

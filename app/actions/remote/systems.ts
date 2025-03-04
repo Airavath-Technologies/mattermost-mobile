@@ -89,6 +89,7 @@ export const fetchAllGranularDataRetentionPolicies = async (
 export const fetchConfigAndLicense = async (serverUrl: string, fetchOnly = false, groupLabel?: RequestGroupLabel): Promise<ConfigAndLicenseRequest> => {
     try {
         const client = NetworkManager.getClient(serverUrl);
+        console.log('client', client)
         const [config, license]: [ClientConfig, ClientLicense] = await Promise.all([
             client.getClientConfigOld(groupLabel),
             client.getClientLicenseOld(groupLabel),

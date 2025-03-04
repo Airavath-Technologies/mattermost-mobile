@@ -38,7 +38,7 @@ const getStyleFromTheme = makeStyleSheetFromTheme((theme: Theme) => ({
         marginRight: 6,
     },
     separator: {
-        backgroundColor: changeOpacity(theme.centerChannelColor, 0.2),
+        backgroundColor: changeOpacity(theme?.centerChannelColor, 0.2),
         height: 1,
         width: '100%',
         alignSelf: 'center',

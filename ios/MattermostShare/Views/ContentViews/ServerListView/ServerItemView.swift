@@ -23,15 +23,15 @@ struct ServerItemView: View {
         FontIcon.text(
           .compassIcons(code: .server),
           fontsize: 24,
-          color: Color.theme.centerChannelColor.opacity(0.56)
+          color: Color.theme?.centerChannelColor.opacity(0.56)
         )
         VStack(alignment: .leading) {
           Text(server.displayName)
-            .foregroundColor(Color.theme.centerChannelColor)
+            .foregroundColor(Color.theme?.centerChannelColor)
             .lineLimit(1)
             .font(Font.custom("OpenSans-SemiBold", size: 16))
           Text(server.url)
-            .foregroundColor(Color.theme.centerChannelColor.opacity(0.72))
+            .foregroundColor(Color.theme?.centerChannelColor.opacity(0.72))
             .lineLimit(1)
             .font(Font.custom("OpenSans", size: 12))
         }
@@ -47,7 +47,7 @@ struct ServerItemView: View {
     }
     .background(
       RoundedRectangle(cornerRadius: 8)
-        .fill(Color.theme.centerChannelColor.opacity(0.04))
+        .fill(Color.theme?.centerChannelColor.opacity(0.04))
     )
     .buttonStyle(.borderless)
     .listRowSeparator(.hidden)

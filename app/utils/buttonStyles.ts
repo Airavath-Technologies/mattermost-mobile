@@ -58,16 +58,16 @@ export const getBackgroundStyles = (theme: Theme): BackgroundStyles => {
             },
             disabled: {
                 default: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
                 },
                 hover: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
                 },
                 active: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
                 },
                 focus: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
                 },
             },
         },
@@ -140,23 +140,23 @@ export const getBackgroundStyles = (theme: Theme): BackgroundStyles => {
             },
             disabled: {
                 default: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0),
-                    borderColor: changeOpacity(theme.centerChannelColor, 0.32),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0),
+                    borderColor: changeOpacity(theme?.centerChannelColor, 0.32),
                     borderWidth: 1,
                 },
                 hover: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0),
-                    borderColor: changeOpacity(theme.centerChannelColor, 0.32),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0),
+                    borderColor: changeOpacity(theme?.centerChannelColor, 0.32),
                     borderWidth: 1,
                 },
                 active: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0),
-                    borderColor: changeOpacity(theme.centerChannelColor, 0.32),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0),
+                    borderColor: changeOpacity(theme?.centerChannelColor, 0.32),
                     borderWidth: 1,
                 },
                 focus: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0),
-                    borderColor: changeOpacity(theme.centerChannelColor, 0.32),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0),
+                    borderColor: changeOpacity(theme?.centerChannelColor, 0.32),
                     borderWidth: 1,
                 },
             },
@@ -212,16 +212,16 @@ export const getBackgroundStyles = (theme: Theme): BackgroundStyles => {
             },
             disabled: {
                 default: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
                 },
                 hover: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
                 },
                 active: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
                 },
                 focus: {
-                    backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+                    backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
                 },
             },
         },
@@ -402,7 +402,7 @@ export const buttonTextStyle = (
     let color: string = theme.buttonColor;
 
     if (type === 'disabled') {
-        color = changeOpacity(theme.centerChannelColor, 0.32);
+        color = changeOpacity(theme?.centerChannelColor, 0.32);
     }
 
     if ((type === 'destructive' && emphasis !== 'primary')) {

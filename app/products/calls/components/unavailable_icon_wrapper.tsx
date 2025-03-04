@@ -27,11 +27,11 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
         errorContainer: {
             position: 'absolute',
             right: 0,
-            backgroundColor: theme.centerChannelColor,
+            backgroundColor: theme?.centerChannelColor,
             justifyContent: 'center',
             alignItems: 'center',
             borderWidth: 0.5,
-            borderColor: theme.centerChannelColor,
+            borderColor: theme?.centerChannelColor,
         },
         errorIcon: {
             color: theme.dndIndicator,

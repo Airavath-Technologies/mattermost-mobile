@@ -23,13 +23,13 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     welcome: {
         marginTop: 12,
-        color: changeOpacity(theme.centerChannelColor, 0.64),
+        color: changeOpacity(theme?.centerChannelColor, 0.64),
         ...typography('Heading', 400, 'SemiBold'),
     },
     connect: {
         width: 300,
         letterSpacing: -1,
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
         marginVertical: 12,
         ...typography('Heading', 1000, 'SemiBold'),
     },
@@ -37,7 +37,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         width: undefined,
     },
     description: {
-        color: changeOpacity(theme.centerChannelColor, 0.64),
+        color: changeOpacity(theme?.centerChannelColor, 0.64),
         ...typography('Body', 200, 'Regular'),
     },
 }));

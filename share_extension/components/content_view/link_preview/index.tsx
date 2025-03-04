@@ -21,7 +21,7 @@ type OpenGraphImageProps = Props & {
 
 const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
-        borderColor: changeOpacity(theme.centerChannelColor, 0.16),
+        borderColor: changeOpacity(theme?.centerChannelColor, 0.16),
         borderWidth: 1,
         borderRadius: 4,
         flexDirection: 'row',
@@ -33,7 +33,7 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
     flex: {flex: 1},
     image: {
         alignItems: 'center',
-        borderColor: changeOpacity(theme.centerChannelColor, 0.16),
+        borderColor: changeOpacity(theme?.centerChannelColor, 0.16),
         borderRadius: 4,
         borderWidth: 1,
         height: 72,
@@ -42,7 +42,7 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         width: 72,
     },
     link: {
-        color: changeOpacity(theme.centerChannelColor, 0.64),
+        color: changeOpacity(theme?.centerChannelColor, 0.64),
         marginTop: 4,
         ...typography('Body', 75, 'Regular'),
     },
@@ -69,14 +69,14 @@ const OpenGraphImage = ({style, theme, url}: OpenGraphImageProps) => {
         <View style={style}>
             {error && !loading &&
             <CompassIcon
-                color={changeOpacity(theme.centerChannelColor, 0.16)}
+                color={changeOpacity(theme?.centerChannelColor, 0.16)}
                 name='file-image-broken-outline-large'
                 size={24}
             />
             }
             {loading &&
             <ActivityIndicator
-                color={changeOpacity(theme.centerChannelColor, 0.16)}
+                color={changeOpacity(theme?.centerChannelColor, 0.16)}
                 size='small'
             />
             }

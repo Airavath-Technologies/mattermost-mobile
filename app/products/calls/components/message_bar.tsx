@@ -28,7 +28,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: CallsTheme) => ({
         height: CALL_ERROR_BAR_HEIGHT,
         marginLeft: 8,
         marginRight: 8,
-        shadowColor: theme.centerChannelColor,
+        shadowColor: theme?.centerChannelColor,
         shadowOffset: {
             width: 0,
             height: 6,

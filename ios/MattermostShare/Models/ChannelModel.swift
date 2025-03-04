@@ -72,22 +72,22 @@ struct ChannelModel: Hashable, Codable, Identifiable {
       FontIcon.text(
         .compassIcons(code: .lock),
         fontsize: 24,
-        color: Color.theme.centerChannelColor.opacity(0.72)
+        color: Color.theme?.centerChannelColor.opacity(0.72)
       )
     case "O":
       FontIcon.text(
         .compassIcons(code: .globe),
         fontsize: 24,
-        color: Color.theme.centerChannelColor.opacity(0.72)
+        color: Color.theme?.centerChannelColor.opacity(0.72)
       )
     default:
       ZStack {
         RoundedRectangle(cornerRadius: 4)
-          .fill(Color.theme.centerChannelColor.opacity(0.16))
+          .fill(Color.theme?.centerChannelColor.opacity(0.16))
           .frame(width: 20, height: 20)
         Text("\(memberCount ?? 0)")
           .font(Font.custom("OpenSans-SemiBold", size: 12))
-          .foregroundColor(Color.theme.centerChannelColor)
+          .foregroundColor(Color.theme?.centerChannelColor)
       }
     }
   }

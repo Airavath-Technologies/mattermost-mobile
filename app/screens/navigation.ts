@@ -3,26 +3,70 @@
 
 /* eslint-disable max-lines */
 
-import RNUtils from '@mattermost/rnutils';
-import merge from 'deepmerge';
-import {Appearance, DeviceEventEmitter, StatusBar, Platform, Alert, type EmitterSubscription} from 'react-native';
-import {type ComponentWillAppearEvent, type ImageResource, type LayoutOrientation, Navigation, type Options, OptionsModalPresentationStyle, type OptionsTopBarButton, type ScreenPoppedEvent, type EventSubscription, type ComponentDidAppearEvent} from 'react-native-navigation';
-import tinyColor from 'tinycolor2';
+import RNUtils from "@mattermost/rnutils";
+import merge from "deepmerge";
+import {
+    Appearance,
+    DeviceEventEmitter,
+    StatusBar,
+    Platform,
+    Alert,
+    type EmitterSubscription,
+    useWindowDimensions,
+    BackHandler,
+} from "react-native";
+import {
+    type ComponentWillAppearEvent,
+    type ImageResource,
+    type LayoutOrientation,
+    Navigation,
+    type Options,
+    OptionsModalPresentationStyle,
+    type OptionsTopBarButton,
+    type ScreenPoppedEvent,
+    type EventSubscription,
+    type ComponentDidAppearEvent,
+} from "react-native-navigation";
+import tinyColor from "tinycolor2";
+import PushNotifications from '@init/push_notifications';
 
-import CompassIcon from '@components/compass_icon';
-import {Events, Screens, Launch} from '@constants';
-import {NOT_READY, SCREENS_WITH_EXTRA_KEYBOARD} from '@constants/screens';
-import {getDefaultThemeByAppearance} from '@context/theme';
-import EphemeralStore from '@store/ephemeral_store';
-import NavigationStore from '@store/navigation_store';
-import {isTablet} from '@utils/helpers';
-import {logError} from '@utils/log';
-import {appearanceControlledScreens, mergeNavigationOptions} from '@utils/navigation';
-import {changeOpacity, setNavigatorStyles} from '@utils/theme';
+import CompassIcon from "@components/compass_icon";
+import { Events, Screens, Launch, DeepLink } from "@constants";
+import { NOT_READY, SCREENS_WITH_EXTRA_KEYBOARD } from "@constants/screens";
+import { getDefaultThemeByAppearance } from "@context/theme";
+import EphemeralStore from "@store/ephemeral_store";
+import NavigationStore from "@store/navigation_store";
+import LocalConfig from "@assets/config.json";
+import { isTablet } from "@utils/helpers";
+import { logError } from "@utils/log";
+import {
+    appearanceControlledScreens,
+    mergeNavigationOptions,
+} from "@utils/navigation";
+import { changeOpacity, setNavigatorStyles } from "@utils/theme";
 
-import type {BottomSheetFooterProps} from '@gorhom/bottom-sheet';
-import type {LaunchProps} from '@typings/launch';
-import type {AvailableScreens, NavButtons} from '@typings/screens/navigation';
+import type { BottomSheetFooterProps } from "@gorhom/bottom-sheet";
+import type { DeepLinkWithData, LaunchProps } from "@typings/launch";
+import type { AvailableScreens, NavButtons } from "@typings/screens/navigation";
+import { useIntl } from "react-intl";
+import { useManagedConfig } from "@mattermost/react-native-emm";
+import { useSharedValue } from "react-native-reanimated";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getStyleSheet } from "./bottom_sheet";
+import extra from "./channel_info/extra";
+import {
+    getServerByDisplayName,
+    getServerByIdentifier,
+} from "@queries/app/servers";
+import { getServerCredentials } from "@init/credentials";
+import useNavButtonPressed from "@hooks/navigation_button_pressed";
+import { loginOptions } from "@utils/server";
+import type { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { getServerUrlAfterRedirect } from "@utils/url";
+import { fetchConfigAndLicense } from "@actions/remote/systems";
+import network_manager from "@managers/network_manager";
+import { doPing } from "@actions/remote/general";
+import { canReceiveNotifications } from "@utils/push_proxy";
 
 const alpha = {
     from: 0,
@@ -31,40 +75,52 @@ const alpha = {
 };
 let subscriptions: Array<EmitterSubscription | EventSubscription> | undefined;
 
-export const allOrientations: LayoutOrientation[] = ['sensor', 'sensorLandscape', 'sensorPortrait', 'landscape', 'portrait'];
-export const portraitOrientation: LayoutOrientation[] = ['portrait'];
+export const allOrientations: LayoutOrientation[] = [
+    "sensor",
+    "sensorLandscape",
+    "sensorPortrait",
+    "landscape",
+    "portrait",
+];
+export const portraitOrientation: LayoutOrientation[] = ["portrait"];
 
 export function registerNavigationListeners() {
     subscriptions?.forEach((v) => v.remove());
     subscriptions = [
         Navigation.events().registerScreenPoppedListener(onPoppedListener),
         Navigation.events().registerCommandListener(onCommandListener),
-        Navigation.events().registerComponentWillAppearListener(onScreenWillAppear),
-        Navigation.events().registerComponentDidAppearListener(onScreenDidAppear),
-        Navigation.events().registerComponentDidDisappearListener(onScreenDidDisappear),
+        Navigation.events().registerComponentWillAppearListener(
+            onScreenWillAppear,
+        ),
+        Navigation.events().registerComponentDidAppearListener(
+            onScreenDidAppear,
+        ),
+        Navigation.events().registerComponentDidDisappearListener(
+            onScreenDidDisappear,
+        ),
     ];
 }
 
 function onCommandListener(name: string, params: any) {
     switch (name) {
-        case 'setRoot':
+        case "setRoot":
             NavigationStore.clearScreensFromStack();
             NavigationStore.addScreenToStack(params.layout.root.children[0].id);
             break;
-        case 'push':
+        case "push":
             NavigationStore.addScreenToStack(params.layout.id);
             break;
-        case 'showModal':
+        case "showModal":
             NavigationStore.addModalToStack(params.layout.children[0].id);
             break;
-        case 'popToRoot':
+        case "popToRoot":
             NavigationStore.clearScreensFromStack();
             NavigationStore.addScreenToStack(Screens.HOME);
             break;
-        case 'popTo':
+        case "popTo":
             NavigationStore.popTo(params.componentId);
             break;
-        case 'dismissModal':
+        case "dismissModal":
             NavigationStore.removeModalFromStack(params.componentId);
             break;
     }
@@ -74,17 +130,20 @@ function onCommandListener(name: string, params: any) {
     }
 }
 
-function onPoppedListener({componentId}: ScreenPoppedEvent) {
+function onPoppedListener({ componentId }: ScreenPoppedEvent) {
     // screen pop does not trigger registerCommandListener, but does trigger screenPoppedListener
     NavigationStore.removeScreenFromStack(componentId as AvailableScreens);
 }
 
 function setAndroidSoftKeyboard(screen: AvailableScreens) {
-    if (Platform.OS !== 'android') {
+    if (Platform.OS !== "android") {
         return;
     }
 
-    if (SCREENS_WITH_EXTRA_KEYBOARD.has(screen) || (isTablet() && screen === Screens.HOME)) {
+    if (
+        SCREENS_WITH_EXTRA_KEYBOARD.has(screen) ||
+        (isTablet() && screen === Screens.HOME)
+    ) {
         RNUtils.setSoftKeyboardToAdjustNothing();
     } else {
         RNUtils.setSoftKeyboardToAdjustResize();
@@ -120,7 +179,7 @@ export const loginAnimationOptions = () => {
             noBorder: true,
             elevation: 0,
             background: {
-                color: 'transparent',
+                color: "transparent",
             },
             backButton: {
                 color: changeOpacity(theme.centerChannelColor, 0.56),
@@ -154,18 +213,27 @@ export const loginAnimationOptions = () => {
     };
 };
 
-export const bottomSheetModalOptions = (theme: Theme, closeButtonId?: string): Options => {
+export const bottomSheetModalOptions = (
+    theme: Theme,
+    closeButtonId?: string,
+): Options => {
     if (closeButtonId) {
-        const closeButton = CompassIcon.getImageSourceSync('close', 24, theme.centerChannelColor);
-        const closeButtonTestId = `${closeButtonId.replace('close-', 'close.').replace(/-/g, '_')}.button`;
+        const closeButton = CompassIcon.getImageSourceSync(
+            "close",
+            24,
+            theme.centerChannelColor,
+        );
+        const closeButtonTestId = `${closeButtonId.replace("close-", "close.").replace(/-/g, "_")}.button`;
         return {
             modalPresentationStyle: OptionsModalPresentationStyle.formSheet,
             topBar: {
-                leftButtons: [{
-                    id: closeButtonId,
-                    icon: closeButton,
-                    testID: closeButtonTestId,
-                }],
+                leftButtons: [
+                    {
+                        id: closeButtonId,
+                        icon: closeButton,
+                        testID: closeButtonTestId,
+                    },
+                ],
                 leftButtonColor: changeOpacity(theme.centerChannelColor, 0.56),
                 background: {
                     color: theme.centerChannelBg,
@@ -219,17 +287,17 @@ Navigation.setDefaultOptions({
     },
     topBar: {
         title: {
-            fontFamily: 'Metropolis-SemiBold',
+            fontFamily: "Metropolis-SemiBold",
             fontSize: 18,
-            fontWeight: '600',
+            fontWeight: "600",
         },
         backButton: {
             enableMenu: false,
         },
         subtitle: {
-            fontFamily: 'OpenSans',
+            fontFamily: "OpenSans",
             fontSize: 12,
-            fontWeight: '400',
+            fontWeight: "400",
         },
     },
 });
@@ -238,11 +306,19 @@ Appearance.addChangeListener(() => {
     const theme = getThemeFromState();
     const screens = NavigationStore.getScreensInStack();
 
-    if (screens.includes(Screens.SERVER) || screens.includes(Screens.ONBOARDING)) {
+    if (
+        screens.includes(Screens.SERVER) ||
+        screens.includes(Screens.ONBOARDING)
+    ) {
         for (const screen of screens) {
             if (appearanceControlledScreens.has(screen)) {
-                Navigation.updateProps(screen, {theme});
-                setNavigatorStyles(screen, theme, loginAnimationOptions(), theme.sidebarBg);
+                Navigation.updateProps(screen, { theme });
+                setNavigatorStyles(
+                    screen,
+                    theme,
+                    loginAnimationOptions(),
+                    theme.sidebarBg,
+                );
             }
         }
     }
@@ -269,11 +345,12 @@ export function getThemeFromState(): Theme {
 // crashes when trying to load a screen that does
 // NOT exists, this should be removed for GA
 function isScreenRegistered(screen: AvailableScreens) {
-    const notImplemented = NOT_READY.includes(screen) || !Object.values(Screens).includes(screen);
+    const notImplemented =
+        NOT_READY.includes(screen) || !Object.values(Screens).includes(screen);
     if (notImplemented) {
         Alert.alert(
-            'Temporary error ' + screen,
-            'The functionality you are trying to use has not been implemented yet',
+            "Temporary error " + screen,
+            "The functionality you are trying to use has not been implemented yet",
         );
         return false;
     }
@@ -283,33 +360,191 @@ function isScreenRegistered(screen: AvailableScreens) {
 
 export function openToS() {
     NavigationStore.setToSOpen(true);
-    return showOverlay(Screens.TERMS_OF_SERVICE, {}, {overlay: {interceptTouchOutside: true}});
+    return showOverlay(
+        Screens.TERMS_OF_SERVICE,
+        {},
+        { overlay: { interceptTouchOutside: true } },
+    );
 }
 
-export function resetToHome(passProps: LaunchProps = {launchType: Launch.Normal}) {
+export function resetToHome(
+    passProps: LaunchProps = { launchType: Launch.Normal },
+) {
     const theme = getThemeFromState();
     const isDark = tinyColor(theme.sidebarBg).isDark();
-    StatusBar.setBarStyle(isDark ? 'light-content' : 'dark-content');
+    StatusBar.setBarStyle(isDark ? "light-content" : "dark-content");
 
-    if (!passProps.coldStart && (passProps.launchType === Launch.AddServer || passProps.launchType === Launch.AddServerFromDeepLink)) {
-        dismissModal({componentId: Screens.SERVER});
-        dismissModal({componentId: Screens.LOGIN});
-        dismissModal({componentId: Screens.SSO});
-        dismissModal({componentId: Screens.BOTTOM_SHEET});
+    if (
+        !passProps.coldStart &&
+        (passProps.launchType === Launch.AddServer ||
+            passProps.launchType === Launch.AddServerFromDeepLink)
+    ) {
+        // dismissModal({componentId: Screens.SERVER});
+        dismissModal({ componentId: Screens.LOGIN });
+        dismissModal({ componentId: Screens.SSO });
+        dismissModal({ componentId: Screens.BOTTOM_SHEET });
         if (passProps.launchType === Launch.AddServerFromDeepLink) {
-            Navigation.updateProps(Screens.HOME, {launchType: Launch.DeepLink, extra: passProps.extra});
+            Navigation.updateProps(Screens.HOME, {
+                launchType: Launch.DeepLink,
+                extra: passProps.extra,
+            });
         }
-        return '';
+        return "";
     }
 
     const stack = {
-        children: [{
+        children: [
+            {
+                component: {
+                    id: Screens.HOME,
+                    name: Screens.HOME,
+                    passProps,
+                    options: {
+                        layout: {
+                            componentBackgroundColor: theme.centerChannelBg,
+                        },
+                        statusBar: {
+                            visible: true,
+                            backgroundColor: theme.sidebarBg,
+                        },
+                        topBar: {
+                            visible: false,
+                            height: 0,
+                            background: {
+                                color: theme.sidebarBg,
+                            },
+                            backButton: {
+                                visible: false,
+                                color: theme.sidebarHeaderTextColor,
+                            },
+                        },
+                    },
+                },
+            },
+        ],
+    };
+
+    return Navigation.setRoot({
+        root: { stack },
+    });
+}
+
+export const resetToSelectServer = async (passProps: LaunchProps) => {
+    try {
+        const theme = getDefaultThemeByAppearance();
+        const isDark = tinyColor(theme.sidebarBg).isDark();
+        StatusBar.setBarStyle(isDark ? "light-content" : "dark-content");
+
+        PushNotifications.registerIfNeeded();
+
+        const url = network_manager.invalidateClient(
+            LocalConfig.DefaultServerUrl,
+        );
+        
+        const serverUrl =
+            typeof LocalConfig.DefaultServerUrl === "string"
+                ? LocalConfig.DefaultServerUrl
+                : "https://airone.airavadweb.solutions/";
+
+        const server = await getServerByDisplayName(
+            LocalConfig?.DefaultServerName,
+        );
+        const credentials = await getServerCredentials(serverUrl);
+
+        const ping = await getServerUrlAfterRedirect(serverUrl, false);
+        const result = await doPing(
+            ping?.url,
+            true,
+            undefined ? parseInt(undefined, 10) : undefined,
+        );
+
+        canReceiveNotifications(ping.url, result.canReceiveNotifications as string, Intl);
+        const data = await fetchConfigAndLicense(ping?.url, true);
+
+        if (!data || !data.config) {
+            throw new Error("Invalid or missing configuration data.");
+        }
+
+        const dataserver = getServerByIdentifier(data.config.DiagnosticId);
+        const datacredentials = getServerCredentials(ping?.url);
+
+        const { enabledSSOs, hasLoginForm, numberSSOs, ssoOptions } =
+            loginOptions(data?.config, data?.license);
+
+        const datapassProps = {
+            config: data.config,
+            extra,
+            hasLoginForm,
+            license: data.license,
+            serverDisplayName: LocalConfig?.DefaultServerName,
+            serverUrl: ping.url,
+            ssoOptions,
+            theme,
+        };
+
+        const children = [
+            {
+                component: {
+                    id: Screens.LOGIN,
+                    name: Screens.LOGIN,
+                    passProps: {
+                        ...datapassProps,
+                        theme,
+                    },
+                    options: {
+                        layout: {
+                            backgroundColor: theme.centerChannelBg,
+                            componentBackgroundColor: theme.centerChannelBg,
+                        },
+                        statusBar: {
+                            visible: true,
+                            backgroundColor: theme.sidebarBg,
+                        },
+                        topBar: {
+                            backButton: {
+                                color: theme.sidebarHeaderTextColor,
+                                title: "",
+                            },
+                            background: {
+                                color: theme.sidebarBg,
+                            },
+                            visible: false,
+                            height: 0,
+                        },
+                    },
+                },
+            },
+        ];
+
+        return Navigation.setRoot({
+            root: {
+                stack: {
+                    children,
+                },
+            },
+        });
+    } catch (error) {
+        console.error("Error in resetToSelectServer:", error);
+    }
+};
+
+export function resetToOnboarding(passProps: LaunchProps) {
+    const theme = getDefaultThemeByAppearance();
+    const isDark = tinyColor(theme.sidebarBg).isDark();
+    StatusBar.setBarStyle(isDark ? "light-content" : "dark-content");
+
+    const children = [
+        {
             component: {
-                id: Screens.HOME,
-                name: Screens.HOME,
-                passProps,
+                id: Screens.ONBOARDING,
+                name: Screens.ONBOARDING,
+                passProps: {
+                    ...passProps,
+                    theme,
+                },
                 options: {
                     layout: {
+                        backgroundColor: theme.centerChannelBg,
                         componentBackgroundColor: theme.centerChannelBg,
                     },
                     statusBar: {
@@ -317,108 +552,20 @@ export function resetToHome(passProps: LaunchProps = {launchType: Launch.Normal}
                         backgroundColor: theme.sidebarBg,
                     },
                     topBar: {
-                        visible: false,
-                        height: 0,
+                        backButton: {
+                            color: theme.sidebarHeaderTextColor,
+                            title: "",
+                        },
                         background: {
                             color: theme.sidebarBg,
                         },
-                        backButton: {
-                            visible: false,
-                            color: theme.sidebarHeaderTextColor,
-                        },
+                        visible: false,
+                        height: 0,
                     },
-                },
-            },
-        }],
-    };
-
-    return Navigation.setRoot({
-        root: {stack},
-    });
-}
-
-export function resetToSelectServer(passProps: LaunchProps) {
-    const theme = getDefaultThemeByAppearance();
-    const isDark = tinyColor(theme.sidebarBg).isDark();
-    StatusBar.setBarStyle(isDark ? 'light-content' : 'dark-content');
-
-    const children = [{
-        component: {
-            id: Screens.SERVER,
-            name: Screens.SERVER,
-            passProps: {
-                ...passProps,
-                theme,
-            },
-            options: {
-                layout: {
-                    backgroundColor: theme.centerChannelBg,
-                    componentBackgroundColor: theme.centerChannelBg,
-                },
-                statusBar: {
-                    visible: true,
-                    backgroundColor: theme.sidebarBg,
-                },
-                topBar: {
-                    backButton: {
-                        color: theme.sidebarHeaderTextColor,
-                        title: '',
-                    },
-                    background: {
-                        color: theme.sidebarBg,
-                    },
-                    visible: false,
-                    height: 0,
                 },
             },
         },
-    }];
-
-    return Navigation.setRoot({
-        root: {
-            stack: {
-                children,
-            },
-        },
-    });
-}
-
-export function resetToOnboarding(passProps: LaunchProps) {
-    const theme = getDefaultThemeByAppearance();
-    const isDark = tinyColor(theme.sidebarBg).isDark();
-    StatusBar.setBarStyle(isDark ? 'light-content' : 'dark-content');
-
-    const children = [{
-        component: {
-            id: Screens.ONBOARDING,
-            name: Screens.ONBOARDING,
-            passProps: {
-                ...passProps,
-                theme,
-            },
-            options: {
-                layout: {
-                    backgroundColor: theme.centerChannelBg,
-                    componentBackgroundColor: theme.centerChannelBg,
-                },
-                statusBar: {
-                    visible: true,
-                    backgroundColor: theme.sidebarBg,
-                },
-                topBar: {
-                    backButton: {
-                        color: theme.sidebarHeaderTextColor,
-                        title: '',
-                    },
-                    background: {
-                        color: theme.sidebarBg,
-                    },
-                    visible: false,
-                    height: 0,
-                },
-            },
-        },
-    }];
+    ];
 
     return Navigation.setRoot({
         root: {
@@ -432,53 +579,63 @@ export function resetToOnboarding(passProps: LaunchProps) {
 export function resetToTeams() {
     const theme = getThemeFromState();
     const isDark = tinyColor(theme.sidebarBg).isDark();
-    StatusBar.setBarStyle(isDark ? 'light-content' : 'dark-content');
+    StatusBar.setBarStyle(isDark ? "light-content" : "dark-content");
 
     return Navigation.setRoot({
         root: {
             stack: {
-                children: [{
-                    component: {
-                        id: Screens.SELECT_TEAM,
-                        name: Screens.SELECT_TEAM,
-                        options: {
-                            layout: {
-                                componentBackgroundColor: theme.centerChannelBg,
-                            },
-                            statusBar: {
-                                visible: true,
-                                backgroundColor: theme.sidebarBg,
-                            },
-                            topBar: {
-                                visible: false,
-                                height: 0,
-                                background: {
-                                    color: theme.sidebarBg,
+                children: [
+                    {
+                        component: {
+                            id: Screens.SELECT_TEAM,
+                            name: Screens.SELECT_TEAM,
+                            options: {
+                                layout: {
+                                    componentBackgroundColor:
+                                        theme.centerChannelBg,
                                 },
-                                backButton: {
+                                statusBar: {
+                                    visible: true,
+                                    backgroundColor: theme.sidebarBg,
+                                },
+                                topBar: {
                                     visible: false,
-                                    color: theme.sidebarHeaderTextColor,
+                                    height: 0,
+                                    background: {
+                                        color: theme.sidebarBg,
+                                    },
+                                    backButton: {
+                                        visible: false,
+                                        color: theme.sidebarHeaderTextColor,
+                                    },
                                 },
                             },
                         },
                     },
-                }],
+                ],
             },
         },
     });
 }
 
-export function goToScreen(name: AvailableScreens, title: string, passProps = {}, options: Options = {}) {
+export function goToScreen(
+    name: AvailableScreens,
+    title: string,
+    passProps = {},
+    options: Options = {},
+) {
     if (!isScreenRegistered(name)) {
-        return '';
+        return "";
     }
 
     const theme = getThemeFromState();
     const isDark = tinyColor(theme.sidebarBg).isDark();
     const componentId = NavigationStore.getVisibleScreen();
     if (!componentId) {
-        logError('Trying to go to screen without any screen on the navigation store');
-        return '';
+        logError(
+            "Trying to go to screen without any screen on the navigation store",
+        );
+        return "";
     }
 
     const defaultOptions: Options = {
@@ -487,11 +644,11 @@ export function goToScreen(name: AvailableScreens, title: string, passProps = {}
         },
         popGesture: true,
         sideMenu: {
-            left: {enabled: false},
-            right: {enabled: false},
+            left: { enabled: false },
+            right: { enabled: false },
         },
         statusBar: {
-            style: isDark ? 'light' : 'dark',
+            style: isDark ? "light" : "dark",
             backgroundColor: theme.sidebarBg,
         },
         topBar: {
@@ -499,8 +656,8 @@ export function goToScreen(name: AvailableScreens, title: string, passProps = {}
             visible: true,
             backButton: {
                 color: theme.sidebarHeaderTextColor,
-                title: '',
-                testID: 'screen.back.button',
+                title: "",
+                testID: "screen.back.button",
             },
             background: {
                 color: theme.sidebarBg,
@@ -563,7 +720,12 @@ export async function dismissAllModalsAndPopToRoot() {
  * @param passProps Props to pass to the screen
  * @param options Navigation options
  */
-export async function dismissAllModalsAndPopToScreen(screenId: AvailableScreens, title: string, passProps = {}, options = {}) {
+export async function dismissAllModalsAndPopToScreen(
+    screenId: AvailableScreens,
+    title: string,
+    passProps = {},
+    options = {},
+) {
     await dismissAllModals();
     await dismissAllOverlays();
     if (NavigationStore.getScreensInStack().includes(screenId)) {
@@ -590,13 +752,24 @@ export async function dismissAllModalsAndPopToScreen(screenId: AvailableScreens,
     }
 }
 
-export function showModal(name: AvailableScreens, title: string, passProps = {}, options: Options = {}) {
-    if (!isScreenRegistered(name) || NavigationStore.getVisibleModal() === name) {
+export function showModal(
+    name: AvailableScreens,
+    title: string,
+    passProps = {},
+    options: Options = {},
+) {
+    if (
+        !isScreenRegistered(name) ||
+        NavigationStore.getVisibleModal() === name
+    ) {
         return;
     }
 
     const theme = getThemeFromState();
-    const modalPresentationStyle: OptionsModalPresentationStyle = Platform.OS === 'ios' ? OptionsModalPresentationStyle.pageSheet : OptionsModalPresentationStyle.none;
+    const modalPresentationStyle: OptionsModalPresentationStyle =
+        Platform.OS === "ios"
+            ? OptionsModalPresentationStyle.pageSheet
+            : OptionsModalPresentationStyle.none;
     const defaultOptions: Options = {
         modalPresentationStyle,
         layout: {
@@ -611,7 +784,7 @@ export function showModal(name: AvailableScreens, title: string, passProps = {},
             visible: true,
             backButton: {
                 color: theme.sidebarHeaderTextColor,
-                title: '',
+                title: "",
             },
             background: {
                 color: theme.sidebarBg,
@@ -623,31 +796,37 @@ export function showModal(name: AvailableScreens, title: string, passProps = {},
             leftButtonColor: theme.sidebarHeaderTextColor,
             rightButtonColor: theme.sidebarHeaderTextColor,
         },
-        modal: {swipeToDismiss: false},
+        modal: { swipeToDismiss: false },
     };
 
     Navigation.showModal({
         stack: {
-            children: [{
-                component: {
-                    id: name,
-                    name,
-                    passProps: {
-                        ...passProps,
-                        isModal: true,
+            children: [
+                {
+                    component: {
+                        id: name,
+                        name,
+                        passProps: {
+                            ...passProps,
+                            isModal: true,
+                        },
+                        options: merge(defaultOptions, options),
                     },
-                    options: merge(defaultOptions, options),
                 },
-            }],
+            ],
         },
     });
 }
 
-export function showModalOverCurrentContext(name: AvailableScreens, passProps = {}, options: Options = {}) {
-    const title = '';
+export function showModalOverCurrentContext(
+    name: AvailableScreens,
+    passProps = {},
+    options: Options = {},
+) {
+    const title = "";
     let animations;
     switch (Platform.OS) {
-        case 'android':
+        case "android":
             animations = {
                 showModal: {
                     waitForRender: false,
@@ -687,10 +866,11 @@ export function showModalOverCurrentContext(name: AvailableScreens, passProps = 
             break;
     }
     const defaultOptions = {
-        modalPresentationStyle: OptionsModalPresentationStyle.overCurrentContext,
+        modalPresentationStyle:
+            OptionsModalPresentationStyle.overCurrentContext,
         layout: {
-            backgroundColor: 'transparent',
-            componentBackgroundColor: 'transparent',
+            backgroundColor: "transparent",
+            componentBackgroundColor: "transparent",
         },
         topBar: {
             visible: false,
@@ -702,12 +882,15 @@ export function showModalOverCurrentContext(name: AvailableScreens, passProps = 
     showModal(name, title, passProps, mergeOptions);
 }
 
-export async function dismissModal(options?: Options & { componentId: AvailableScreens}) {
+export async function dismissModal(
+    options?: Options & { componentId: AvailableScreens },
+) {
     if (!NavigationStore.hasModalsOpened()) {
         return;
     }
 
-    const componentId = options?.componentId || NavigationStore.getVisibleModal();
+    const componentId =
+        options?.componentId || NavigationStore.getVisibleModal();
     if (componentId) {
         try {
             await Navigation.dismissModal(componentId, options);
@@ -726,7 +909,9 @@ export async function dismissAllModals() {
     try {
         const modals = [...NavigationStore.getModalsInStack()];
         for await (const modal of modals) {
-            await Navigation.dismissModal(modal, {animations: {dismissModal: {enabled: false}}});
+            await Navigation.dismissModal(modal, {
+                animations: { dismissModal: { enabled: false } },
+            });
         }
     } catch (error) {
         // RNN returns a promise rejection if there are no modals to
@@ -734,18 +919,26 @@ export async function dismissAllModals() {
     }
 }
 
-export const buildNavigationButton = (id: string, testID: string, icon?: ImageResource, text?: string): OptionsTopBarButton => ({
+export const buildNavigationButton = (
+    id: string,
+    testID: string,
+    icon?: ImageResource,
+    text?: string,
+): OptionsTopBarButton => ({
     fontSize: 16,
-    fontFamily: 'OpenSans-SemiBold',
-    fontWeight: '600',
+    fontFamily: "OpenSans-SemiBold",
+    fontWeight: "600",
     id,
     icon,
-    showAsAction: 'always',
+    showAsAction: "always",
     testID,
     text,
 });
 
-export function setButtons(componentId: AvailableScreens, buttons: NavButtons = {leftButtons: [], rightButtons: []}) {
+export function setButtons(
+    componentId: AvailableScreens,
+    buttons: NavButtons = { leftButtons: [], rightButtons: [] },
+) {
     const options = {
         topBar: {
             ...buttons,
@@ -755,15 +948,20 @@ export function setButtons(componentId: AvailableScreens, buttons: NavButtons = 
     mergeNavigationOptions(componentId, options);
 }
 
-export function showOverlay(name: AvailableScreens, passProps = {}, options: Options = {}, id?: string) {
+export function showOverlay(
+    name: AvailableScreens,
+    passProps = {},
+    options: Options = {},
+    id?: string,
+) {
     if (!isScreenRegistered(name)) {
         return;
     }
 
     const defaultOptions = {
         layout: {
-            backgroundColor: 'transparent',
-            componentBackgroundColor: 'transparent',
+            backgroundColor: "transparent",
+            componentBackgroundColor: "transparent",
         },
         overlay: {
             interceptTouchOutside: false,
@@ -805,28 +1003,47 @@ type BottomSheetArgs = {
     snapPoints: Array<number | string>;
     theme: Theme;
     title: string;
-}
+};
 
-export function bottomSheet({title, renderContent, footerComponent, snapPoints, initialSnapIndex = 1, theme, closeButtonId}: BottomSheetArgs) {
+export function bottomSheet({
+    title,
+    renderContent,
+    footerComponent,
+    snapPoints,
+    initialSnapIndex = 1,
+    theme,
+    closeButtonId,
+}: BottomSheetArgs) {
     if (isTablet()) {
-        showModal(Screens.BOTTOM_SHEET, title, {
-            closeButtonId,
-            initialSnapIndex,
-            renderContent,
-            footerComponent,
-            snapPoints,
-        }, bottomSheetModalOptions(theme, closeButtonId));
+        showModal(
+            Screens.BOTTOM_SHEET,
+            title,
+            {
+                closeButtonId,
+                initialSnapIndex,
+                renderContent,
+                footerComponent,
+                snapPoints,
+            },
+            bottomSheetModalOptions(theme, closeButtonId),
+        );
     } else {
-        showModalOverCurrentContext(Screens.BOTTOM_SHEET, {
-            initialSnapIndex,
-            renderContent,
-            footerComponent,
-            snapPoints,
-        }, bottomSheetModalOptions(theme));
+        showModalOverCurrentContext(
+            Screens.BOTTOM_SHEET,
+            {
+                initialSnapIndex,
+                renderContent,
+                footerComponent,
+                snapPoints,
+            },
+            bottomSheetModalOptions(theme),
+        );
     }
 }
 
-export async function dismissBottomSheet(alternativeScreen: AvailableScreens = Screens.BOTTOM_SHEET) {
+export async function dismissBottomSheet(
+    alternativeScreen: AvailableScreens = Screens.BOTTOM_SHEET,
+) {
     DeviceEventEmitter.emit(Events.CLOSE_BOTTOM_SHEET);
     await NavigationStore.waitUntilScreensIsRemoved(alternativeScreen);
 }
@@ -837,29 +1054,44 @@ type AsBottomSheetArgs = {
     screen: AvailableScreens;
     theme: Theme;
     title: string;
-}
+};
 
-export function openAsBottomSheet({closeButtonId, screen, theme, title, props}: AsBottomSheetArgs) {
+export function openAsBottomSheet({
+    closeButtonId,
+    screen,
+    theme,
+    title,
+    props,
+}: AsBottomSheetArgs) {
     if (isTablet()) {
-        showModal(screen, title, {
-            closeButtonId,
-            ...props,
-        }, bottomSheetModalOptions(theme, closeButtonId));
+        showModal(
+            screen,
+            title,
+            {
+                closeButtonId,
+                ...props,
+            },
+            bottomSheetModalOptions(theme, closeButtonId),
+        );
     } else {
-        showModalOverCurrentContext(screen, props, bottomSheetModalOptions(theme));
+        showModalOverCurrentContext(
+            screen,
+            props,
+            bottomSheetModalOptions(theme),
+        );
     }
 }
 
 export const showAppForm = async (form: AppForm, context: AppContext) => {
-    const passProps = {form, context};
-    showModal(Screens.APPS_FORM, form.title || '', passProps);
+    const passProps = { form, context };
+    showModal(Screens.APPS_FORM, form.title || "", passProps);
 };
 
 export const showReviewOverlay = (hasAskedBefore: boolean) => {
     showOverlay(
         Screens.REVIEW_APP,
-        {hasAskedBefore},
-        {overlay: {interceptTouchOutside: true}},
+        { hasAskedBefore },
+        { overlay: { interceptTouchOutside: true } },
     );
 };
 
@@ -867,26 +1099,27 @@ export const showShareFeedbackOverlay = () => {
     showOverlay(
         Screens.SHARE_FEEDBACK,
         {},
-        {overlay: {interceptTouchOutside: true}},
+        { overlay: { interceptTouchOutside: true } },
     );
 };
 
 export async function findChannels(title: string, theme: Theme) {
     const options: Options = {};
-    const closeButtonId = 'close-find-channels';
-    const closeButton = CompassIcon.getImageSourceSync('close', 24, theme.sidebarHeaderTextColor);
+    const closeButtonId = "close-find-channels";
+    const closeButton = CompassIcon.getImageSourceSync(
+        "close",
+        24,
+        theme.sidebarHeaderTextColor,
+    );
     options.topBar = {
-        leftButtons: [{
-            id: closeButtonId,
-            icon: closeButton,
-            testID: 'close.find_channels.button',
-        }],
+        leftButtons: [
+            {
+                id: closeButtonId,
+                icon: closeButton,
+                testID: "close.find_channels.button",
+            },
+        ],
     };
 
-    showModal(
-        Screens.FIND_CHANNELS,
-        title,
-        {closeButtonId},
-        options,
-    );
+    showModal(Screens.FIND_CHANNELS, title, { closeButtonId }, options);
 }

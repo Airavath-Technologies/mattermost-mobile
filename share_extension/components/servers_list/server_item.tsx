@@ -21,7 +21,7 @@ type Props = {
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
         alignItems: 'center',
-        backgroundColor: changeOpacity(theme.centerChannelColor, 0.04),
+        backgroundColor: changeOpacity(theme?.centerChannelColor, 0.04),
         borderRadius: 8,
         flexDirection: 'row',
         height: 72,
@@ -32,7 +32,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         flex: 1,
     },
     name: {
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
         flexShrink: 1,
         ...typography('Body', 200, 'SemiBold'),
     },
@@ -46,7 +46,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         marginHorizontal: 18,
     },
     url: {
-        color: changeOpacity(theme.centerChannelColor, 0.72),
+        color: changeOpacity(theme?.centerChannelColor, 0.72),
         marginRight: 7,
         ...typography('Body', 75, 'Regular'),
     },
@@ -70,7 +70,7 @@ const ServerItem = ({server, theme}: Props) => {
                 <CompassIcon
                     size={36}
                     name='server-variant'
-                    color={changeOpacity(theme.centerChannelColor, 0.56)}
+                    color={changeOpacity(theme?.centerChannelColor, 0.56)}
                 />
                 <View style={styles.details}>
                     <View style={styles.nameView}>

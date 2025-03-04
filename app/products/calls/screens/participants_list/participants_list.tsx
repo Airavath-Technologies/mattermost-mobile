@@ -46,7 +46,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         alignItems: 'center',
     },
     headerText: {
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
         ...typography('Heading', 600, 'SemiBold'),
     },
     muteButton: {

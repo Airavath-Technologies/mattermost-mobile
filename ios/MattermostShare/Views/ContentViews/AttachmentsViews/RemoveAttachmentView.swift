@@ -26,7 +26,7 @@ struct RemoveAttachmentView: View {
           }
         },
         fontsize: 24,
-        color: Color.theme.centerChannelColor.opacity(0.56)
+        color: Color.theme?.centerChannelColor.opacity(0.56)
       )
       .background(.background)
       .cornerRadius(12)

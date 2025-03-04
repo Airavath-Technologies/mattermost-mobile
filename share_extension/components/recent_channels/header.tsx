@@ -18,7 +18,7 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         backgroundColor: theme.centerChannelBg,
     },
     heading: {
-        color: changeOpacity(theme.centerChannelColor, 0.64),
+        color: changeOpacity(theme?.centerChannelColor, 0.64),
         textTransform: 'uppercase',
         ...typography('Heading', 75, 'SemiBold'),
     },

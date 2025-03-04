@@ -22,7 +22,7 @@ type Props = {
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {marginLeft: 4},
     icon: {
-        color: changeOpacity(theme.centerChannelColor, 0.72),
+        color: changeOpacity(theme?.centerChannelColor, 0.72),
         left: 1,
     },
     image: {
@@ -64,7 +64,7 @@ const Avatar = ({author, theme}: Props) => {
     } else {
         icon = (
             <CompassIcon
-                color={changeOpacity(theme.centerChannelColor, 0.72)}
+                color={changeOpacity(theme?.centerChannelColor, 0.72)}
                 name={ACCOUNT_OUTLINE_IMAGE}
                 size={24}
             />

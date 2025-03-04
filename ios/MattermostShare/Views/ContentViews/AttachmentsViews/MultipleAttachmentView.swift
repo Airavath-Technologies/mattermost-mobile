@@ -72,7 +72,7 @@ struct MultipleAttachmentView: View {
           )
           .replacingOccurrences(of: "{count, number}", with: "\(attachments.count)")
         )
-        .foregroundColor(Color.theme.centerChannelColor.opacity(0.64))
+        .foregroundColor(Color.theme?.centerChannelColor.opacity(0.64))
         .font(Font.custom("OpenSans", size: 12))
         .padding(.leading, 20)
       }

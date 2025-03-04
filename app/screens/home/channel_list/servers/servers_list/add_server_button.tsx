@@ -19,12 +19,12 @@ const AddServerButton = (props: BottomSheetFooterProps) => {
 
     return (
         <BottomSheetFooter {...props}>
-            <BottomSheetButton
+            {/* <BottomSheetButton
                 onPress={onAddServer}
                 icon='plus'
                 testID='servers.create_button'
                 text={formatMessage({id: 'servers.create_button', defaultMessage: 'Add a server'})}
-            />
+            /> */}
         </BottomSheetFooter>
     );
 };

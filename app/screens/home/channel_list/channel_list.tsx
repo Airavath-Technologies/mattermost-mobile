@@ -188,7 +188,7 @@ const ChannelListScreen = (props: ChannelProps) => {
                     <AnnouncementBanner/>
                 }
                 <View style={styles.content}>
-                    {canAddOtherServers && <Servers/>}
+                    {/* {canAddOtherServers && <Servers/>} */}
                     <Animated.View
                         style={[styles.content, animated]}
                     >

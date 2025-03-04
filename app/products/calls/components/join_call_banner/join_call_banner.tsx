@@ -36,7 +36,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         height: JOIN_CALL_BAR_HEIGHT,
         marginRight: 8,
         marginLeft: 8,
-        shadowColor: theme.centerChannelColor,
+        shadowColor: theme?.centerChannelColor,
         shadowOffset: {
             width: 0,
             height: 6,
@@ -58,7 +58,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         backgroundColor: '#339970', // intentionally not themed
     },
     innerContainerRestricted: {
-        backgroundColor: changeOpacity(theme.centerChannelColor, 0.48),
+        backgroundColor: changeOpacity(theme?.centerChannelColor, 0.48),
     },
     iconContainer: {
         top: 1,

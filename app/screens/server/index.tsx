@@ -52,7 +52,7 @@ const defaultServerUrlMessage = {
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     appInfo: {
-        color: changeOpacity(theme.centerChannelColor, 0.56),
+        color: changeOpacity(theme?.centerChannelColor, 0.56),
     },
     flex: {
         flex: 1,
@@ -84,9 +84,9 @@ const Server = ({
     const translateX = useSharedValue(animated ? dimensions.width : 0);
     const keyboardAwareRef = useRef<KeyboardAwareScrollView>(null);
     const [connecting, setConnecting] = useState(false);
-    const [displayName, setDisplayName] = useState<string>('Airone');
+    const [displayName, setDisplayName] = useState<string>('');
     const [buttonDisabled, setButtonDisabled] = useState(true);
-    const [url, setUrl] = useState<string>('https://airone.airavadweb.solutions/');
+    const [url, setUrl] = useState<string>('');
     const [displayNameError, setDisplayNameError] = useState<string | undefined>();
     const [urlError, setUrlError] = useState<string | undefined>();
     const styles = getStyleSheet(theme);
@@ -101,6 +101,7 @@ const Server = ({
 
     useEffect(() => {
         let serverName: string | undefined = defaultDisplayName || managedConfig?.serverName || LocalConfig.DefaultServerName;
+        console.log('serverName', serverName)
         let serverUrl: string | undefined = defaultServerUrl || managedConfig?.serverUrl || LocalConfig.DefaultServerUrl;
         let autoconnect = managedConfig?.allowOtherServers === 'false' || LocalConfig.AutoSelectServerUrl;
 
@@ -202,7 +203,7 @@ const Server = ({
             ssoOptions,
             theme,
         };
-
+        
         const redirectSSO = !hasLoginForm && numberSSOs === 1;
         const screen = redirectSSO ? Screens.SSO : Screens.LOGIN;
         if (redirectSSO) {
@@ -252,6 +253,7 @@ const Server = ({
 
         const server = await getServerByDisplayName(displayName);
         const credentials = await getServerCredentials(serverUrl);
+        console.log("Server:", server, "Credentials:", credentials);
         if (server && server.lastActiveAt > 0 && credentials?.token) {
             setButtonDisabled(true);
             setDisplayNameError(formatMessage({
@@ -297,6 +299,7 @@ const Server = ({
         };
 
         const ping = await getServerUrlAfterRedirect(pingUrl, !retryWithHttp);
+        console.log('ping?.url', ping?.url)
         if (!ping.url) {
             cancelPing();
             if (retryWithHttp) {
@@ -309,6 +312,8 @@ const Server = ({
             }
             return;
         }
+
+        console.log('managedConfig?.timeout', managedConfig?.timeout)
         const result = await doPing(ping.url, true, managedConfig?.timeout ? parseInt(managedConfig?.timeout, 10) : undefined);
 
         if (canceled) {
@@ -324,6 +329,7 @@ const Server = ({
 
         canReceiveNotifications(ping.url, result.canReceiveNotifications as string, intl);
         const data = await fetchConfigAndLicense(ping.url, true);
+        console.log('data', data)
         if (data.error) {
             setButtonDisabled(true);
             setUrlError(getErrorMessage(data.error, intl));

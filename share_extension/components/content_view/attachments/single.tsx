@@ -118,7 +118,7 @@ const Single = ({file, isSmall, maxFileSize, theme}: Props) => {
                         <CompassIcon
                             name='close-circle'
                             size={24}
-                            color={changeOpacity(theme.centerChannelColor, 0.56)}
+                            color={changeOpacity(theme?.centerChannelColor, 0.56)}
                         />
                     </TouchableOpacity>
                 </View>

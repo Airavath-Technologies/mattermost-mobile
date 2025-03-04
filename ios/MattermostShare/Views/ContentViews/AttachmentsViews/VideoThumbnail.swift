@@ -33,7 +33,7 @@ struct VideoThumbnail: View {
   var body: some View {
     let thumb = getThumbnailFrom(path: attachment.fileUrl)
     if (thumb != nil) {
-      let borderColor = Color.theme.centerChannelColor.opacity(0.16)
+      let borderColor = Color.theme?.centerChannelColor.opacity(0.16)
       ZStack {
         Image(uiImage: thumb!)
           .resizable()

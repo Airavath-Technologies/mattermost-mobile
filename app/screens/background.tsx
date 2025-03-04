@@ -21,7 +21,7 @@ type Props = {
 
 const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     backgroundGraphic: {
-        backgroundColor: changeOpacity(theme.centerChannelColor, 0.06),
+        backgroundColor: changeOpacity(theme?.centerChannelColor, 0.06),
         position: 'absolute',
         flex: 1,
     },

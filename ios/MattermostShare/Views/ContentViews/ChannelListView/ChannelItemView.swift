@@ -28,12 +28,12 @@ struct ChannelItemView: View {
         VStack(alignment: .leading) {
           Text(channel.displayName)
             .lineLimit(1)
-            .foregroundColor(Color.theme.centerChannelColor)
+            .foregroundColor(Color.theme?.centerChannelColor)
             .font(Font.custom("OpenSans", size: 16))
           if (!(channel.teamName?.isEmpty ?? true)) {
             Text(channel.teamName!)
               .lineLimit(1)
-              .foregroundColor(Color.theme.centerChannelColor.opacity(0.64))
+              .foregroundColor(Color.theme?.centerChannelColor.opacity(0.64))
               .font(Font.custom("OpenSans", size: 12))
           }
         }

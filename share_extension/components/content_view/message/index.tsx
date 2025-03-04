@@ -20,7 +20,7 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         marginHorizontal: 20,
     },
     input: {
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
         minHeight: 154,
         ...typography('Body', 200, 'Regular'),
     },

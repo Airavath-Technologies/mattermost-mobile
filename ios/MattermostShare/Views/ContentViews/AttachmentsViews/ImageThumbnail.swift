@@ -50,7 +50,7 @@ struct ImageThumbnail: View {
       .background(
         RoundedRectangle(cornerRadius: 4)
           .stroke(
-            hasError ? Color.theme.errorTextColor : Color.theme.centerChannelColor.opacity(0.16),
+            hasError ? Color.theme.errorTextColor : Color.theme?.centerChannelColor.opacity(0.16),
             lineWidth: 1
           )
           .shadow(color: Color(red: 0, green: 0, blue: 0, opacity: 0.08), radius: 3, x: 0, y: 2)

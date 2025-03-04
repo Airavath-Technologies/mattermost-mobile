@@ -22,7 +22,7 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         alignItems: 'center',
     },
     label: {
-        color: theme.centerChannelColor,
+        color: theme?.centerChannelColor,
         ...typography('Body', 200),
     },
     row: {
@@ -33,7 +33,7 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     value: {
         alignItems: 'flex-end',
-        color: changeOpacity(theme.centerChannelColor, 0.56),
+        color: changeOpacity(theme?.centerChannelColor, 0.56),
         top: 2,
         flexShrink: 1,
         marginLeft: 10,
@@ -58,7 +58,7 @@ const Option = ({label, onPress, theme, value}: Props) => {
                     {value}
                 </Text>
                 <CompassIcon
-                    color={changeOpacity(theme.centerChannelColor, 0.32)}
+                    color={changeOpacity(theme?.centerChannelColor, 0.32)}
                     name='chevron-right'
                     size={24}
                 />

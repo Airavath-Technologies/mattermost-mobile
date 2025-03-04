@@ -28,7 +28,7 @@ const GRADIENT_START = {x: 0.3, y: 0.3};
 const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
     container: {
         borderRadius: 4,
-        borderColor: changeOpacity(theme.centerChannelColor, 0.16),
+        borderColor: changeOpacity(theme?.centerChannelColor, 0.16),
         borderWidth: 1,
         shadowColor: '#000',
         shadowOffset: {width: 0, height: 2},

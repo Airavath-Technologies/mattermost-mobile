@@ -24,15 +24,15 @@ struct OptionView<Content: View>: View {
     } label: {
       HStack {
         Text(label)
-          .foregroundColor(Color.theme.centerChannelColor)
+          .foregroundColor(Color.theme?.centerChannelColor)
           .font(Font.custom("OpenSans", size: 16))
         Spacer()
         Text(value)
-          .foregroundColor(Color.theme.centerChannelColor.opacity(0.56))
+          .foregroundColor(Color.theme?.centerChannelColor.opacity(0.56))
           .font(Font.custom("OpenSans", size: 14))
           .lineLimit(1)
         Image(systemName: "chevron.right")
-          .foregroundColor(Color.theme.centerChannelColor.opacity(0.56))
+          .foregroundColor(Color.theme?.centerChannelColor.opacity(0.56))
           .font(.caption)
       }
       .padding(.vertical)

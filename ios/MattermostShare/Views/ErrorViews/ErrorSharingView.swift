@@ -26,7 +26,7 @@ struct ErrorSharingView: View {
                 NSLocalizedString("share_extension.error_screen.label", value: "An error ocurred", comment: "")
               )
               .font(Font.custom("Metropolis-SemiBold", size: 20))
-              .foregroundColor(Color.theme.centerChannelColor)
+              .foregroundColor(Color.theme?.centerChannelColor)
               Text(
                 NSLocalizedString("share_extension.error_screen.description",
                   value: "There was an error when attempting to share the content to {applicationName}.",
@@ -38,7 +38,7 @@ struct ErrorSharingView: View {
                 )
               )
               .font(Font.custom("OpenSans", size: 16))
-                  .foregroundColor(Color.theme.centerChannelColor.opacity(0.72))
+                  .foregroundColor(Color.theme?.centerChannelColor.opacity(0.72))
               Text(
                 NSLocalizedString("share_extension.error_screen.reason",
                   value: "Reason: {reason}",
@@ -47,7 +47,7 @@ struct ErrorSharingView: View {
                 .replacingOccurrences(of: "{reason}", with: error)
               )
               .font(Font.custom("OpenSans", size: 12))
-              .foregroundColor(Color.theme.centerChannelColor.opacity(0.60))
+              .foregroundColor(Color.theme?.centerChannelColor.opacity(0.60))
               Button {
                   retrying = true
               } label: {

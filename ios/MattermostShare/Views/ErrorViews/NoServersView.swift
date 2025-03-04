@@ -18,7 +18,7 @@ struct NoServersView: View {
         )
       )
       .font(Font.custom("Metropolis-SemiBold", size: 20))
-      .foregroundColor(Color.theme.centerChannelColor)
+      .foregroundColor(Color.theme?.centerChannelColor)
       Text(
         NSLocalizedString("extension.no_servers.description",
           value: "To share content, you'll need to be logged in to a Mattermost server.",
@@ -26,7 +26,7 @@ struct NoServersView: View {
         )
       )
       .font(Font.custom("OpenSans", size: 16))
-      .foregroundColor(Color.theme.centerChannelColor.opacity(0.72))
+      .foregroundColor(Color.theme?.centerChannelColor.opacity(0.72))
     }
     .padding(.horizontal, 12)
   }

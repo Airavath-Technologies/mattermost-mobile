@@ -45,7 +45,7 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         width: '100%',
     },
     label: {
-        color: changeOpacity(theme.centerChannelColor, 0.72),
+        color: changeOpacity(theme?.centerChannelColor, 0.72),
         ...typography('Body', 75),
     },
 }));

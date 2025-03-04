@@ -42,14 +42,14 @@ struct FloatingTextField: View {
     if error {
       return Color.theme.errorTextColor
     }
-    return isFocused ? Color.theme.linkColor : Color.theme.centerChannelColor.opacity(0.64)
+    return isFocused ? Color.theme.linkColor : Color.theme?.centerChannelColor.opacity(0.64)
   }
   
   var focusedBorderColor: Color {
     if error {
       return Color.theme.errorTextColor
     }
-    return isFocused ? Color.theme.linkColor : Color.theme.centerChannelColor.opacity(0.16)
+    return isFocused ? Color.theme.linkColor : Color.theme?.centerChannelColor.opacity(0.16)
   }
   
   func formatLength(_ value: Int64) -> String {
@@ -87,7 +87,7 @@ struct FloatingTextField: View {
           .accentColor(.accentColor)
           .padding(.horizontal, 10)
           .font(Font.custom("OpenSans", size: 16))
-          .foregroundColor(Color.theme.centerChannelColor)
+          .foregroundColor(Color.theme?.centerChannelColor)
           .multilineTextAlignment(.leading)
           .frame(minHeight: 104)
           .frame(maxHeight: isFocused ? 104 : max(104, textEditorHeight), alignment: .leading)

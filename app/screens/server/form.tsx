@@ -48,7 +48,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
     },
     chooseText: {
         alignSelf: 'flex-start',
-        color: changeOpacity(theme.centerChannelColor, 0.64),
+        color: changeOpacity(theme?.centerChannelColor, 0.64),
         marginTop: 8,
         ...typography('Body', 75, 'Regular'),
     },

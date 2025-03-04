@@ -107,7 +107,7 @@ describe('get the text style of a button', () => {
             let color: string = theme.buttonColor;
 
             if (type === 'disabled') {
-                color = changeOpacity(theme.centerChannelColor, 0.32);
+                color = changeOpacity(theme?.centerChannelColor, 0.32);
             }
 
             if ((type === 'destructive' && emphasis !== 'primary')) {

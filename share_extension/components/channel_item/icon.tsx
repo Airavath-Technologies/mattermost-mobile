@@ -34,7 +34,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             color: changeOpacity(theme.sidebarText, 0.4),
         },
         iconInfo: {
-            color: changeOpacity(theme.centerChannelColor, 0.72),
+            color: changeOpacity(theme?.centerChannelColor, 0.72),
         },
         groupBox: {
             alignItems: 'center',
@@ -43,14 +43,14 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => {
             justifyContent: 'center',
         },
         groupBoxInfo: {
-            backgroundColor: changeOpacity(theme.centerChannelColor, 0.3),
+            backgroundColor: changeOpacity(theme?.centerChannelColor, 0.3),
         },
         group: {
             color: theme.sidebarText,
             ...typography('Body', 75, 'SemiBold'),
         },
         groupInfo: {
-            color: changeOpacity(theme.centerChannelColor, 0.72),
+            color: changeOpacity(theme?.centerChannelColor, 0.72),
         },
     };
 });

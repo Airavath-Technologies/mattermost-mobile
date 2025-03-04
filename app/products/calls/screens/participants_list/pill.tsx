@@ -19,7 +19,7 @@ const getStyleSheet = ({theme}: { theme: Theme }) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: changeOpacity(theme.centerChannelColor, 0.48),
+            backgroundColor: changeOpacity(theme?.centerChannelColor, 0.48),
             borderRadius: 10,
             paddingLeft: 5,
             paddingRight: 5,

@@ -91,7 +91,7 @@ export const getMarkdownTextStyles = makeStyleSheetFromTheme((theme: Theme) => {
         },
         code: {
             alignSelf: 'center',
-            backgroundColor: changeOpacity(theme.centerChannelColor, 0.07),
+            backgroundColor: changeOpacity(theme?.centerChannelColor, 0.07),
             fontFamily: codeFont,
         },
         codeBlock: {
@@ -128,12 +128,12 @@ export const getMarkdownBlockStyles = makeStyleSheetFromTheme((theme: Theme) => 
             marginTop: 8,
         },
         horizontalRule: {
-            backgroundColor: theme.centerChannelColor,
+            backgroundColor: theme?.centerChannelColor,
             height: StyleSheet.hairlineWidth,
             marginVertical: 10,
         },
         quoteBlockIcon: {
-            color: changeOpacity(theme.centerChannelColor, 0.5),
+            color: changeOpacity(theme?.centerChannelColor, 0.5),
         },
     };
 });

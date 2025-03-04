@@ -30,7 +30,7 @@ const getStyles = makeStyleSheetFromTheme((theme: Theme) => ({
         paddingTop: 20,
     },
     divider: {
-        backgroundColor: changeOpacity(theme.centerChannelColor, 0.08),
+        backgroundColor: changeOpacity(theme?.centerChannelColor, 0.08),
         height: 1,
         marginBottom: 8,
         marginHorizontal: 20,

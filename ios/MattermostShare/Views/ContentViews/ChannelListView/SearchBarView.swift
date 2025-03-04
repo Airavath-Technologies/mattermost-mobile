@@ -19,23 +19,23 @@ struct SearchBarView: View {
           Text(
             NSLocalizedString("channel_list.find_channels", value: "Find channels...", comment: "")
           )
-          .foregroundColor(Color.theme.centerChannelColor.opacity(0.64))
+          .foregroundColor(Color.theme?.centerChannelColor.opacity(0.64))
         }
         .padding(.leading, 40)
         .padding(.trailing, 30)
         .frame(height: 40)
         .background(
           RoundedRectangle(cornerRadius: 8)
-            .fill(Color.theme.centerChannelColor.opacity(0.08))
+            .fill(Color.theme?.centerChannelColor.opacity(0.08))
         )
-        .foregroundColor(Color.theme.centerChannelColor)
+        .foregroundColor(Color.theme?.centerChannelColor)
         .overlay(
           HStack {
             Image(systemName: "magnifyingglass")
               .foregroundColor(
                 shareViewModel.search.isEmpty ?
-                Color.theme.centerChannelColor.opacity(0.64) :
-                  Color.theme.centerChannelColor
+                Color.theme?.centerChannelColor.opacity(0.64) :
+                  Color.theme?.centerChannelColor
               )
               .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
               .padding(.leading, 12)
@@ -45,7 +45,7 @@ struct SearchBarView: View {
                 shareViewModel.search = ""
               }) {
                 Image(systemName: "multiply.circle.fill")
-                  .foregroundColor(Color.theme.centerChannelColor.opacity(0.56))
+                  .foregroundColor(Color.theme?.centerChannelColor.opacity(0.56))
                   .padding(.leading, 10)
                   .padding(.trailing, 7.5)
                   .padding(.vertical, 10)
@@ -64,7 +64,7 @@ struct SearchBarView: View {
           Text(
             NSLocalizedString("mobile.post.cancel", value: "Cancel", comment: "")
           )
-          .foregroundColor(Color.theme.centerChannelColor)
+          .foregroundColor(Color.theme?.centerChannelColor)
           .font(Font.custom("OpenSans", size: 14))
         }
         .transition(.move(edge: .trailing))

@@ -34,7 +34,7 @@ const getStyleSheet = makeStyleSheetFromTheme((theme: Theme) => ({
         marginLeft: 8,
         marginRight: 8,
         backgroundColor: theme.onlineIndicator,
-        shadowColor: theme.centerChannelColor,
+        shadowColor: theme?.centerChannelColor,
         shadowOffset: {
             width: 0,
             height: 6,
